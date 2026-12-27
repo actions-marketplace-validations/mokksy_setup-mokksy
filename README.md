@@ -2,8 +2,8 @@
 
 [![Test](https://github.com/mokksy/setup-mokksy/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/mokksy/setup-mokksy/actions/workflows/test.yml?query=branch%3Amain)
 
-GitHub Action that downloads and caches the [Mokksy](https://mokksy.dev/) mock server, and can start it for the rest of
-the job.
+[Setup Mokksy on GitHub Marketplace](https://github.com/marketplace/actions/setup-mokksy) downloads and caches the
+[Mokksy](https://mokksy.dev/) mock server and can start it for the rest of the job.
 
 ```yaml
 - uses: mokksy/setup-mokksy@v1
