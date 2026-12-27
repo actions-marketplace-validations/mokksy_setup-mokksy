@@ -5,12 +5,27 @@
 [Setup Mokksy on GitHub Marketplace](https://github.com/marketplace/actions/setup-mokksy) downloads and caches the
 [Mokksy](https://mokksy.dev/) mock server and can start it for the rest of the job.
 
+Describe the replies in a [stub file](https://mokksy.dev/docs/mokksy/file-config/), for example `mocks/stubs.yaml`:
+
 ```yaml
+stubs:
+  - name: hello
+    method: GET
+    path: /hello
+    respond:
+      kind: raw
+      body: {message: Hello}
+```
+
+Start the server after the checkout, so that it can find the file, and pass its URL to your tests:
+
+```yaml
+- uses: actions/checkout@v7
 - uses: mokksy/setup-mokksy@v1
   id: mokksy
   with:
     start-server: true
-    stubs: ./mocks/stubs.yaml
+    stubs: mocks/stubs.yaml
 
 - name: Run integration tests
   env:
@@ -21,6 +36,17 @@
 The port is also exported as `MOKKSY_PORT` to all later steps of the job, so the system under test can read it directly.
 
 Without `start-server`, the action only installs the binary: `mokksy` is on `PATH` and `MOKKSY_BIN` points to it.
+
+To use the same stubs on your machine, [install Mokksy](https://mokksy.dev/docs/mokksy/server/#run) and run
+`mokksy --port 4242 --config mocks/stubs.yaml`.
+
+See the [example repository](https://github.com/mokksy/example-setup-mokksy-action) for a complete workflow.
+
+## Set up with a coding agent
+
+The [`setup-mokksy` skill](.agents/skills/setup-mokksy/SKILL.md) tells a coding agent how to add the action to a
+workflow, point your tests at the mock and catch unexpected requests. Copy the `.agents/skills/setup-mokksy` folder into
+your repository, or into the skills folder your agent uses, and ask the agent to mock your API in CI.
 
 ## Inputs
 
@@ -44,7 +70,8 @@ Without `start-server`, the action only installs the binary: `mokksy` is on `PAT
 
 - Supported runners: Linux x64 and arm64, macOS arm64, Windows x64.
 - The download is checked against the SHA-256 published with the release.
-- The server listens on `127.0.0.1` and is stopped after the job.
+- The server listens on `127.0.0.1` and is stopped after the job. Service and Compose containers cannot reach it there:
+  run the [Docker image](https://mokksy.dev/docs/mokksy/docker/) next to them instead.
 - `publish-logs` decides when the server log is printed in the job log and uploaded as a `mokksy-log-*` artifact of the
   run. `on-failure` covers failed and cancelled jobs. The log shows the requests the server received, so use `never` if
   they hold data that must not be kept. The artifact is **not secret-masked**: a secret sent in a request body is

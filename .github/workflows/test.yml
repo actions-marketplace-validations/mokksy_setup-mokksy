@@ -3,8 +3,14 @@ name: Test
 # `uses: ./` runs the action of the pull request, not the released one.
 on:
   pull_request:
+    paths-ignore:
+      - '.agents/skills/**'
+      - '**/README.md'
   push:
     branches: [ main ]
+    paths-ignore:
+      - '.agents/skills/**'
+      - '**/README.md'
   release:
     types: [ published ]
   workflow_dispatch:
